@@ -1,3 +1,5 @@
+## Developed by : Madhiyoli.C
+## Reg : 212225230157
 # 3c.CREATION FOR FILE TRANSFER USING TCP SOCKETS
 ## AIM
 To write a python program for creating File Transfer using TCP Sockets Links
@@ -8,56 +10,65 @@ To write a python program for creating File Transfer using TCP Sockets Links
 4. Open the file and then send it to the client in byte format.
 5. In the client side receive the file from server and then write the content into it.
 ## PROGRAM
-client
+## Server.py
 ```
 import socket
-import os
-SERVER_IP="127.0.0.1" 
-PORT=5001
-BUFFER_SIZE=4096
-filename=input("Enter file name to send: ")
-if not os.path.exists(filename):
-    print("File not found!")
-    exit()
-client=socket.socket()
-client.connect((SERVER_IP, PORT))
-client.send(filename.encode())
-with open(filename, "rb") as file:
+s = socket.socket()
+s.bind(('localhost', 8000))
+s.listen(1)
+
+print("Server is waiting for connection...")
+
+c, addr = s.accept()
+print("Connected to:", addr)
+
+filename = c.recv(1024).decode()
+
+with open("received_" + filename, "wb") as f:
     while True:
-        data=file.read(BUFFER_SIZE)
+        data = c.recv(1024)
         if not data:
             break
-        client.send(data)
-print("File sent successfully.")
-client.close()
+        f.write(data)
+
+print("File received successfully")
+
+c.send("File received successfully".encode())
+
+c.close()
+s.close()
 ```
-server
+## Client.py
 ```
 import socket
-HOST="0.0.0.0"   
-PORT=5001
-BUFFER_SIZE=4096
-server=socket.socket()
-server.bind((HOST, PORT))
-server.listen(1)
-print("Server listening on port", PORT)
-conn, addr=server.accept()
-print("Connected from", addr)
-filename=conn.recv(BUFFER_SIZE).decode()
-print("Receiving file:", filename)
-with open("received_" + filename, "wb") as file:
+
+s = socket.socket()
+s.connect(('localhost', 8000))
+
+filename = input("Enter the filename: ")
+
+s.send(filename.encode())
+
+with open(filename, "rb") as f:
     while True:
-        data=conn.recv(BUFFER_SIZE)
+        data = f.read(1024)
         if not data:
             break
-        file.write(data)
-print("File received successfully.")
-conn.close()
-server.close()
+        s.sendall(data)
+
+s.shutdown(socket.SHUT_WR)
+
+ack = s.recv(1024).decode()
+print("Server:", ack)
+
+s.close()
 ```
-## OUPUT
-![alt text]({EBD5BA22-A3C7-4E10-B3EF-F8ED940E4EF3}.png)
-![alt text]({AFF720F2-7A60-4DD5-99CA-9235F9114E99}.png)
+## OUPUTimport socket
+
+<img width="1917" height="1023" alt="image" src="https://github.com/user-attachments/assets/d338a7b9-26a7-4a8d-a5de-8d12839f5d17" />
+<img width="965" height="362" alt="image" src="https://github.com/user-attachments/assets/5f7ee42b-73cc-4889-b2d9-8524028e6421" />
+
+
 ## RESULT
 Thus, the python program for creating File Transfer using TCP Sockets Links was 
 successfully created and executed.
